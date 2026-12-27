@@ -1,0 +1,235 @@
+
+--[[
+    NEXUS HUB
+    Obsidian Edition
+    Versão 1.0
+    Interface mobile + Toggle + Lock
+]]
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local old = playerGui:FindFirstChild("NexusHub")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "NexusHub"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local purple = Color3.fromRGB(155, 95, 255)
+local dark = Color3.fromRGB(15, 15, 20)
+local panelColor = Color3.fromRGB(25, 25, 33)
+
+local function corner(obj, radius)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, radius)
+    c.Parent = obj
+end
+
+local function stroke(obj, color)
+    local s = Instance.new("UIStroke")
+    s.Color = color
+    s.Thickness = 1.3
+    s.Parent = obj
+end
+
+-- BOTÃO FLUTUANTE
+local toggle = Instance.new("TextButton")
+toggle.Size = UDim2.fromOffset(48, 48)
+toggle.Position = UDim2.new(0, 15, 0.45, 0)
+toggle.BackgroundColor3 = dark
+toggle.Text = "N"
+toggle.TextColor3 = purple
+toggle.TextSize = 25
+toggle.Font = Enum.Font.GothamBold
+toggle.Parent = gui
+corner(toggle, 14)
+stroke(toggle, purple)
+
+-- JANELA PRINCIPAL
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0.88, 0, 0.68, 0)
+main.Position = UDim2.new(0.06, 0, 0.16, 0)
+main.BackgroundColor3 = dark
+main.Visible = false
+main.Parent = gui
+corner(main, 12)
+stroke(main, purple)
+
+local sizeLimit = Instance.new("UISizeConstraint")
+sizeLimit.MinSize = Vector2.new(280, 300)
+sizeLimit.MaxSize = Vector2.new(650, 550)
+sizeLimit.Parent = main
+
+-- CABEÇALHO
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 48)
+header.BackgroundColor3 = panelColor
+header.Parent = main
+corner(header, 12)
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(0.55, 0, 1, 0)
+title.Position = UDim2.fromOffset(12, 0)
+title.BackgroundTransparency = 1
+title.Text = "NEXUS HUB"
+title.TextColor3 = purple
+title.TextSize = 19
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = header
+
+local lock = Instance.new("TextButton")
+lock.Size = UDim2.fromOffset(38, 34)
+lock.Position = UDim2.new(1, -88, 0, 7)
+lock.BackgroundColor3 = dark
+lock.Text = "🔓"
+lock.TextSize = 17
+lock.Parent = header
+corner(lock, 8)
+
+local close = Instance.new("TextButton")
+close.Size = UDim2.fromOffset(34, 34)
+close.Position = UDim2.new(1, -43, 0, 7)
+close.BackgroundColor3 = dark
+close.Text = "×"
+close.TextColor3 = Color3.new(1, 1, 1)
+close.TextSize = 23
+close.Parent = header
+corner(close, 8)
+
+-- MENU LATERAL
+local sidebar = Instance.new("ScrollingFrame")
+sidebar.Size = UDim2.new(0, 105, 1, -60)
+sidebar.Position = UDim2.fromOffset(8, 54)
+sidebar.BackgroundColor3 = panelColor
+sidebar.BorderSizePixel = 0
+sidebar.ScrollBarThickness = 3
+sidebar.CanvasSize = UDim2.new(0, 0, 0, 0)
+sidebar.Parent = main
+corner(sidebar, 8)
+
+local sideLayout = Instance.new("UIListLayout")
+sideLayout.Padding = UDim.new(0, 5)
+sideLayout.Parent = sidebar
+
+-- ÁREA DE CONTEÚDO
+local content = Instance.new("Frame")
+content.Size = UDim2.new(1, -125, 1, -60)
+content.Position = UDim2.fromOffset(118, 54)
+content.BackgroundColor3 = panelColor
+content.Parent = main
+corner(content, 8)
+
+local pageTitle = Instance.new("TextLabel")
+pageTitle.Size = UDim2.new(1, -20, 0, 38)
+pageTitle.Position = UDim2.fromOffset(10, 5)
+pageTitle.BackgroundTransparency = 1
+pageTitle.Text = "Bem-vindo ao NEXUS HUB"
+pageTitle.TextColor3 = purple
+pageTitle.TextSize = 16
+pageTitle.Font = Enum.Font.GothamBold
+pageTitle.TextXAlignment = Enum.TextXAlignment.Left
+pageTitle.Parent = content
+
+local description = Instance.new("TextLabel")
+description.Size = UDim2.new(1, -20, 1, -55)
+description.Position = UDim2.fromOffset(10, 45)
+description.BackgroundTransparency = 1
+description.Text = "NEXUS HUB\n\nObsidian Edition\n\nInterface inicial carregada.\n\nAs funções de jogo serão adicionadas e testadas individualmente."
+description.TextColor3 = Color3.fromRGB(210, 210, 220)
+description.TextSize = 13
+description.Font = Enum.Font.Gotham
+description.TextWrapped = true
+description.TextYAlignment = Enum.TextYAlignment.Top
+description.Parent = content
+
+-- PÁGINAS
+local tabs = {
+    "Updates", "Fight", "Main", "Defense",
+    "Target", "Target 2", "Blobman", "Grab",
+    "Player", "Server", "Toys", "Misc",
+    "Figure", "Keybinds", "Visuals", "Anchor",
+    "World", "Aura", "Lists"
+}
+
+for _, name in ipairs(tabs) do
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -8, 0, 34)
+    button.BackgroundColor3 = dark
+    button.Text = name
+    button.TextColor3 = Color3.fromRGB(220, 220, 230)
+    button.TextSize = 12
+    button.Font = Enum.Font.GothamMedium
+    button.Parent = sidebar
+    corner(button, 7)
+
+    button.MouseButton1Click:Connect(function()
+        pageTitle.Text = name
+        description.Text =
+            "NEXUS HUB • " .. name ..
+            "\n\nEsta página está preparada para receber suas funções."
+    end)
+end
+
+sideLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    sidebar.CanvasSize = UDim2.new(0, 0, 0, sideLayout.AbsoluteContentSize.Y + 8)
+end)
+
+-- ABRIR E FECHAR
+toggle.MouseButton1Click:Connect(function()
+    main.Visible = not main.Visible
+end)
+
+close.MouseButton1Click:Connect(function()
+    main.Visible = false
+end)
+
+-- BLOQUEIO E MOVIMENTAÇÃO
+local locked = false
+local dragging = false
+local dragStart
+local startPosition
+
+lock.MouseButton1Click:Connect(function()
+    locked = not locked
+    lock.Text = locked and "🔒" or "🔓"
+end)
+
+header.InputBegan:Connect(function(input)
+    if locked then return end
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPosition = main.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if not dragging or locked then return end
+    if input.UserInputType == Enum.UserInputType.MouseMovement
+    or input.UserInputType == Enum.UserInputType.Touch then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+print("NEXUS HUB V1.0 carregado!")
